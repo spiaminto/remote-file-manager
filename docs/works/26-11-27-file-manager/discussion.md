@@ -1,7 +1,7 @@
 # 파일매니저(웹): 사전 기획과 요구사항 인터뷰
 
 > 작성일: 26-11-27\
-> 최종 수정일: 26-11-28
+> 최종 수정일: 26-12-02
 
 사전 기획과 리서치(26-11-27)에서 시작해 `/grill-me` 요구사항 인터뷰(26-11-28)로 이어진 대화의 기록이다. 앞쪽의 "요구사항", "사용자가 할 일", "확인하지 못한 것"은 현재 상태를 정리한 절이고, 뒤쪽의 "대화 기록"은 사용자와 에이전트가 나눈 말을 순서대로 둔 것이다. 구현 세션은 "요구사항" 절을 요구사항으로 읽고, 근거가 필요하면 괄호 안의 질문 번호를 대화 기록에서 찾는다.
 
@@ -28,22 +28,47 @@
 
 **저장소와 작업 순서**
 
-- 저장소에는 설정 파일(비밀값 제외), 설치 스크립트, 설치·운영 기록, 이 PC에서 밖으로 열린 접속 경로의 목록을 둔다. 열린 접속 경로 목록에는 tailnet 이름을 적지 않는다. pstack 작업 틀과 코드 규칙 훅은 그대로 둔다(Q16).
+- 저장소에는 설정 파일(비밀값 제외), 설치 스크립트, 설치·운영 기록, 이 PC에서 밖으로 열린 접속 경로의 목록을 둔다. 열린 접속 경로 목록에는 tailnet 이름을 적지 않는다. pstack 작업 틀은 그대로 둔다(Q16). 코드 규칙 문서와 훅은 26-12-02에 사용자의 지시로 지웠다.
 - FBQ를 먼저 설치해 시험용 폴더로 시험한다. Cloudflare 연결은 사용자가 네임서버 이전과 Zero Trust 설정을 마친 뒤에 한다. 대시보드 설정은 사용자가, 이 PC에서 하는 설치와 터널 연결은 에이전트가 한다(Q20).
 
 ## 사용자가 할 일
 
 에이전트가 대신하지 않는다. CLAUDE.md "경계"대로 외부에 바로 드러나는 설정이다. 에이전트는 따라 할 절차를 문서로 쓴다.
 
-- [ ] 가비아 관리 화면에서 `spiaminto.com`의 DNS 레코드 목록을 받는다(`notion-viewer` 등 서브도메인, MX, TXT 포함).
-- [ ] Cloudflare에 `spiaminto.com`을 추가하고, 가져온 레코드를 가비아의 목록과 하나씩 대조한다. 기존 레코드는 "DNS only"로 둔다.
-- [ ] 대조가 끝나면 가비아에서 네임서버를 Cloudflare가 알려 준 값으로 바꾼다.
-- [ ] 기존 서브도메인이 그대로 열리는지 확인한다.
-- [ ] Google Cloud 콘솔에서 Access 전용 OAuth 클라이언트를 만든다. 리디렉션 URI는 `https://<팀 이름>.cloudflareaccess.com/cdn-cgi/access/callback`이다.
-- [ ] Zero Trust에 Google 로그인을 등록한다.
-- [ ] Access 애플리케이션을 `files.spiaminto.com`에 만들고 허용 이메일 하나와 유지 기간 24시간을 넣는다.
-- [ ] `files.spiaminto.com` 전체에 캐시를 우회하는 Cache Rule을 건다.
-- [ ] 에이전트가 요청하면 브라우저에서 `cloudflared tunnel login`을 승인한다.
+메뉴 이름은 Cloudflare와 Google이 화면을 바꾸면 달라질 수 있다. `<팀 이름>`은 1번에서 정한 Zero Trust 팀 이름이다.
+
+- [x] 가비아 관리 화면에서 `spiaminto.com`의 DNS 레코드 목록을 받는다(서브도메인, MX, TXT 포함).
+- [x] Cloudflare에 `spiaminto.com`을 추가하고, 가져온 레코드를 가비아의 목록과 하나씩 대조한다. 기존 레코드는 "DNS only"로 둔다.
+- [x] 대조가 끝나면 가비아에서 네임서버를 Cloudflare가 알려 준 값으로 바꾼다.
+- [x] 기존 서브도메인이 그대로 열리는지 확인한다. 26-11-28에 공개 DNS 두 곳이 Cloudflare 네임서버를 답하고, 기존 서브도메인이 이전과 같은 주소로 풀리는 것을 확인했다. Cloudflare 화면의 권장 사항(www, 루트, MX 레코드)은 쓰지 않으므로 넣지 않는다.
+- [x] Zero Trust의 팀 이름과 요금제를 정한다.
+  - 위치: Cloudflare 대시보드 → Zero Trust
+  - 팀 이름: 자유. `<팀 이름>.cloudflareaccess.com`이 로그인 주소가 된다.
+  - 요금제: Free(50명까지). 결제 수단을 요구할 수 있으나 청구되지 않는다.
+- [x] Google Cloud 콘솔(`console.cloud.google.com`)에서 Access 전용 OAuth 클라이언트를 만든다.
+  - 새 프로젝트를 만든다(이름 예: `cf-access`).
+  - OAuth 동의 화면(Google Auth Platform): 사용자 유형 "외부", 앱 이름 자유, 지원 이메일과 개발자 연락처는 사용자의 Gmail. 게시 상태는 "테스트"로 두고 테스트 사용자에 사용자의 Gmail을 넣는다. Access는 로그인할 때만 Google을 부르므로 테스트 상태로 충분하다.
+  - 사용자 인증 정보 → 만들기 → OAuth 클라이언트 ID
+    - 애플리케이션 유형: 웹 애플리케이션
+    - 승인된 JavaScript 원본: `https://<팀 이름>.cloudflareaccess.com`
+    - 승인된 리디렉션 URI: `https://<팀 이름>.cloudflareaccess.com/cdn-cgi/access/callback`
+  - 만들면 나오는 클라이언트 ID와 비밀값은 다음 항목의 화면에 바로 붙여 넣는다. 에이전트에게 보내거나 파일로 저장하지 않는다.
+- [x] Zero Trust에 Google 로그인을 등록한다.
+  - 위치: Settings → Authentication → Login methods → Add new → Google(새 화면에서는 Integrations → Identity providers)
+  - App ID: 클라이언트 ID / Client secret: 비밀값
+  - 저장한 뒤 Test를 눌러 사용자의 이메일이 표시되면 성공이다.
+- [x] Access 애플리케이션을 만든다. 터널보다 먼저 만들어 두면 호스트명이 생기는 순간부터 보호된다.
+  - 위치: Access → Applications → Add an application → Self-hosted
+  - Application name: `files`
+  - Session duration: `24 hours`
+  - 공개 호스트명: subdomain `files`, domain `spiaminto.com`, path 비움
+  - 정책: 이름 자유(예: `only-me`), Action `Allow`, Include → Emails에 사용자의 Gmail 하나
+  - 로그인 방식: Google만 체크하고 One-time PIN은 끈다. Instant Auth를 켜면 로그인 방식 선택 화면 없이 Google로 넘어간다.
+- [x] `files.spiaminto.com` 전체에 캐시를 우회하는 Cache Rule을 건다.
+  - 위치: `spiaminto.com` → 캐싱 → Cache Rules → 규칙 만들기
+  - 사용자 지정 필터: 호스트 이름 / 같음 / `files.spiaminto.com`
+  - 캐시 자격: 캐시 우회(Bypass cache), 배포
+- [x] 에이전트가 요청하면 브라우저에서 `cloudflared tunnel login`을 승인한다. 열린 창에서 `spiaminto.com`을 골라 Authorize를 누른다.
 - [ ] 시험용 폴더로 시험한 결과를 확인하고, 루트를 `C:\_workspace`로 바꿀지 정한다.
 
 ## 확인하지 못한 것
@@ -54,7 +79,7 @@
 - 브라우저 화면에서의 동작. 로컬 시험은 curl로 헤더를 넣어 했고, 브라우저는 Cloudflare 연결 뒤에 확인한다.
 - FBQ가 응답에 캐시 금지 헤더를 붙이는지. 캐시 우회 규칙을 걸면 결과는 같다.
 
-FBQ 설정 키 이름과 숨김 패턴(`fileStartsWith`, `fileEndsWith`)은 로컬 설치에서 확인했다. 결과는 `docs/operations.md`에 있다.
+FBQ 설정 키 이름과 숨김 패턴(`fileStartsWith`, `fileEndsWith`)은 로컬 설치에서 확인했다. 결과는 `docs/works/26-11-27-file-manager/implementation.md`에 있다.
 - Tunnel 공개 호스트명에 100MB 한도가 걸린다는 Cloudflare의 직접 문장은 찾지 못했다. 두 문장을 이어 걸린다고 추정했다. 100MB를 넘는 파일이 Tunnel을 거쳐 올라가는지 시험한다.
 
 ## 용어
