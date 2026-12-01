@@ -10,7 +10,7 @@
 - FBQ v2.1.0-stable을 설치했고, 시험용 폴더를 루트로 로컬 시험을 마쳤다.
 - cloudflared 2026.11.2를 설치하고 터널 `remote-file-manager`를 만들어 `files.spiaminto.com`에 연결했다. 26-12-02에 밖에서 Access 로그인을 거쳐 열리는 것을 확인했다. 아래 "확인한 것 (26-12-02, Cloudflare 연결 뒤)" 참고.
 - 두 프로그램을 사용자의 Windows 계정으로 도는 서비스(`FileBrowserQuantum`, `Cloudflared`)로 등록했다([deploy/services/](../../../deploy/services/)). 26-12-02에 사용자가 관리자 PowerShell에서 등록 스크립트를 실행했다. 재부팅 뒤 자동으로 뜨는지는 아직 확인하지 않았다.
-- 루트는 시험용 폴더다. `C:\_workspace`로 바꾸는 것은 사용자가 시험 결과를 확인한 뒤 정한다.
+- 루트는 `C:\_workspace`와 `E:\workspace` 두 곳이다(26-12-02 사용자 결정). 아래 "루트 바꾸기 (26-12-02)" 참고.
 
 ## 설치한 것과 위치
 
@@ -20,7 +20,8 @@
 | 설정 | `C:\_Utility\filebrowser-quantum\config.yaml` | 저장소의 [deploy/fbq/config.yaml](../../../deploy/fbq/config.yaml)을 복사한 것이다. 설치 폴더에서 고치지 않는다 |
 | DB | `C:\_Utility\filebrowser-quantum\data\filebrowser.sqlite` | 처음 켤 때 만들어진다. 사용자, 권한, 세션 서명 키가 들어간다 |
 | 캐시·색인 | `C:\_Utility\filebrowser-quantum\cache\` | 썸네일, 검색 색인(`sql\index_all.db`), 내려받기 임시 파일 |
-| 시험용 폴더(루트) | `C:\_Utility\filebrowser-quantum\sandbox\` | 아래 "시험용 폴더" 참고 |
+| 루트 | `C:\_workspace`(소스 `C-workspace`), `E:\workspace`(소스 `E-workspace`) | 26-12-02부터. 아래 "루트 바꾸기 (26-12-02)" 참고 |
+| 시험용 폴더 | `C:\_Utility\filebrowser-quantum\sandbox\` | 26-12-01까지의 루트. 지금은 시험 인스턴스를 띄울 때만 쓴다. 아래 "시험용 폴더" 참고 |
 | 서비스 래퍼 | `C:\_Utility\filebrowser-quantum\service\filebrowser-service.exe`, `.xml` | WinSW v2.12.0과 그 설정. [install-services.ps1](../../../deploy/services/install-services.ps1)이 놓는다 |
 | FBQ 로그 | `C:\_Utility\filebrowser-quantum\logs\` | 서비스로 돌 때의 FBQ 출력. 아래 "Windows 서비스" 참고 |
 | cloudflared | `C:\_Utility\cloudflared\cloudflared.exe` | 2026.11.2의 `cloudflared-windows-amd64.exe`, 55,470,800바이트 |
@@ -61,7 +62,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy\fbq\install.ps1
 | 요구사항 | 설정 키 | 확인한 곳 |
 | --- | --- | --- |
 | `127.0.0.1:8090`에서만 받는다 | `http.listen: "127.0.0.1"`, `http.port: 8090` | [HTTP 문서](https://filebrowserquantum.com/en/docs/configuration/http/), 소스 `backend/pkg/settings/structs.go`의 `Http.ListenAddress`(`json:"listen"`, 기본값 `0.0.0.0`) |
-| 루트는 시험용 폴더 | `server.sources[0].path` | [Sources 문서](https://filebrowserquantum.com/en/docs/configuration/sources/) |
+| 루트는 `C:\_workspace`와 `E:\workspace` | `server.sources`의 두 항목. 두 항목의 `config`는 같다 | [Sources 문서](https://filebrowserquantum.com/en/docs/configuration/sources/) |
 | Access 헤더를 믿는 프록시 인증 | `auth.methods.proxy.enabled: true`, `auth.methods.proxy.header: "Cf-Access-Authenticated-User-Email"` | [프록시 인증 문서](https://filebrowserquantum.com/en/docs/configuration/authentication/proxy/), 소스 `backend/pkg/settings/auth.go`의 `ProxyAuthConfig` |
 | 비밀번호 로그인 없음 | `auth.methods.password.enabled: false` | 소스 `backend/pkg/settings/config.go`의 `setupAuth`. 비밀번호 로그인의 기본값은 켜짐이라 명시적으로 끈다. 끄면 `backend/internal/state/quick_setup.go`가 admin 계정을 만들지 않는다 |
 | 삭제 금지, 그 밖의 파일 조작 허용 | `server.sources[0].config.defaultPermissions`의 `view`, `download`, `modify`, `create`를 `true`, `delete`를 `false` | 소스 `backend/internal/database/users/users.go`의 `SourceFilePermissions`, 권한 검사는 `backend/internal/web/resource.go` |
@@ -308,7 +309,25 @@ FBQ와 cloudflared를 손으로 띄운 임시 프로세스로 돌린 상태에�
 | cloudflared | 서비스의 로그(`logs\cloudflared.log`)에 서울 접속점으로 `Registered tunnel connection`이 네 번 찍힌다 |
 | 밖에서 | `https://files.spiaminto.com`이 Access 로그인으로 넘어간다(302) |
 
+## 루트 바꾸기 (26-12-02)
+
+사용자가 루트를 `C:\_workspace`로 바꾸고 `E:\workspace`를 더하기로 정했다. FBQ는 `server.sources`에 여러 소스를 둘 수 있어 설정만 바꾸면 된다. 화면에서는 소스마다 따로 고른다.
+
+- 소스 이름은 `C-workspace`, `E-workspace`다. 두 소스의 `config`(공유 금지, 기본 권한, 숨김 규칙)는 같다.
+- 이미 만들어진 사용자의 권한은 설정을 바꿔도 따라오지 않는다(설정 파일의 주석). 그래서 적용할 때 DB를 지워, 다음 로그인에서 사용자를 새 소스 둘의 권한으로 다시 만든다. DB에는 프록시 인증으로 만들어진 사용자 하나와 세션 서명 키만 있다. 세션이 끊겨도 Access를 통과한 요청이 헤더로 다시 로그인한다.
+
+적용(관리자 PowerShell, 저장소 폴더에서):
+
+```powershell
+Stop-Service FileBrowserQuantum
+powershell -NoProfile -ExecutionPolicy Bypass -File deploy\fbq\install.ps1
+Remove-Item C:\_Utility\filebrowser-quantum\data\filebrowser.sqlite
+Start-Service FileBrowserQuantum
+```
+
+26-12-02에 확인한 것: 바꾼 설정의 사본을 포트 8091, 임시 DB와 캐시로 고쳐 따로 띄웠다. 시작 로그에 `Sources : [C-workspace: C:\_workspace E-workspace: E:\workspace]`가 찍히고 두 소스의 색인을 시작했다. 헤더로 만든 시험용 사용자는 두 소스 모두 `delete: false`인 권한을 받았고, 두 소스의 최상위 목록이 200으로 나왔다. 확인한 뒤 사본과 임시 파일을 지웠다. 서비스에 적용한 뒤의 확인은 아래 "남은 일"에 있다.
+
 ## 남은 일
 
 - 재부팅해 로그인 전에 두 서비스가 뜨고 밖에서 열리는지 확인한다.
-- 사용자가 시험 결과를 확인하고 루트를 `C:\_workspace`로 바꿀지 정한다.
+- 사용자가 위의 적용 명령을 실행한 뒤, 화면에서 두 소스가 보이고 삭제가 막히는지 확인한다.

@@ -16,9 +16,30 @@ server:
     path: 'C:\_Utility\filebrowser-quantum\data\filebrowser.sqlite'
   cacheDir: 'C:\_Utility\filebrowser-quantum\cache'
   sources:
-    # 시험하는 동안은 시험용 폴더를 루트로 둔다. C:\_workspace로 바꾸는 것은 사용자가 정한다.
-    - path: 'C:\_Utility\filebrowser-quantum\sandbox'
-      name: sandbox
+    # 루트는 두 작업 폴더다(26-12-02 사용자 결정). 두 소스의 config는 같게 유지한다.
+    - path: 'C:\_workspace'
+      name: C-workspace
+      config:
+        defaultEnabled: true
+        # 이 소스에서 공유 링크를 만들지 못하게 한다.
+        private: true
+        # 프록시 인증으로 처음 만들어지는 사용자에게 주는 권한이다. 이미 만들어진 사용자의 권한은 바뀌지 않는다.
+        # rename과 move는 modify, 새 폴더와 업로드는 create, 덮어쓰기와 편집 저장은 modify가 필요하다.
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          create: true
+          delete: false
+        # 목록, 검색, 색인에서 뺀다. 이름 비교는 대소문자를 구분한다.
+        rules:
+          - fileStartsWith: ".env"
+          - folderName: ".git"
+          # 워크트리와 서브모듈의 .git은 폴더가 아니라 파일이다.
+          - fileName: ".git"
+          - fileEndsWith: ".properties"
+    - path: 'E:\workspace'
+      name: E-workspace
       config:
         defaultEnabled: true
         # 이 소스에서 공유 링크를 만들지 못하게 한다.
