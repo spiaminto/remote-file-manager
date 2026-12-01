@@ -49,10 +49,6 @@
 
 - 문서를 작성할 때, 문서 제목 아래에 인용구로 작성일, 최종 수정일을 적습니다. (예: '작성일: 26-09-07')
 
-## 코드 규칙
-
-코드 규칙은 `docs/CONVENTIONS.md`에 있다. `src/` 아래의 코드를 작성하거나 리뷰하기 전에 Read 도구로 끝까지 읽는다. 메인 세션이 읽지 않고 소스 파일을 고치려 하면 훅(`.claude/hooks/require-conventions.cjs`)이 막고, 서브에이전트에게는 훅이 시작할 때 그 문서를 넣어 준다. 새 규칙은 이 절이 아니라 그 문서에 더한다.
-
 ## 커밋
 
 ### 커밋 메시지
@@ -68,7 +64,7 @@ Angular 커밋 컨벤션(angular/angular `contributing-docs/commit-message-guide
 # 프로젝트: 파일매니저(웹)
 
 > 작성일: 26-11-27\
-> 최종 수정일: 26-11-28
+> 최종 수정일: 26-12-02
 
 상시 켜 둔 집 PC(Windows 11)를 홈서버로 삼아, 밖에서 브라우저로 로그인해 정해 둔 경로(`C:\_workspace` 이하를 상정)를 탐색하고 파일을 올리고 내려받는 개인용 웹앱이다. 사용자 한 명만 쓴다. 외부 접속은 Cloudflare Tunnel과 Access(Google 로그인)로 한다. 앱은 직접 구현하지 않고 FileBrowser Quantum을 설치해 설정으로 맞추며, 써 보고 불편하면 직접 구현을 다시 검토한다. 사전 기획, 리서치, 요구사항 인터뷰는 `docs/works/26-11-27-file-manager/discussion.md`에 있다.
 
@@ -81,14 +77,14 @@ Angular 커밋 컨벤션(angular/angular `contributing-docs/commit-message-guide
 ## 맥락 복원
 
 - 계획 문서: `docs/works/` 아래 가장 최근 작업 폴더의 `discussion.md`. 지금은 `docs/works/26-11-27-file-manager/discussion.md`이고, 그 문서의 "요구사항" 절이 요구사항이다.
-- 코드 규칙: `docs/CONVENTIONS.md`
+- 파일매니저의 현재 상태: `FILE-MANAGER.md`
 - 작업 상태: `.claude/STATE.md`
 - 단계 경계: 커밋 직후.
 
 # pstack 운용
 
 > 작성일: 26-11-27\
-> 최종 수정일: 26-11-28
+> 최종 수정일: 26-12-02
 
 이 프로젝트는 pstack 플러그인(`pstack`)의 절차로 작업한다. 아래 줄은 with-ai 저장소의 "pstack에 얹는 얇은 층"(`C:/_workspace/with-ai/docs/works/261115-pstack-thin-layer/layer.md`)을 옮긴 것이다. pstack 스킬은 Cursor 이름으로 쓰여 있다. 플러그인의 `docs/harness/claude-code.md` 대응표로 옮겨 읽되, 이 프로젝트에서는 아래가 대응표보다 앞선다.
 
@@ -100,5 +96,5 @@ Angular 커밋 컨벤션(angular/angular `contributing-docs/commit-message-guide
 - PR 본문의 앞쪽에 두 절을 넣는다. "요구사항 해석"에는 요구사항의 도메인 낱말을 어떤 뜻으로 해석했는지와 그 근거(코드의 주석, 기존 동작)를 적는다. "묻지 않고 정한 것"에는 요구사항이 정하지 않아 스스로 정한 것을 모두 적는다. 브랜치나 PR을 나눈 것도 여기에 적는다.
 - 커밋 메시지와 PR 제목은 이 문서의 "커밋" 절을 따른다. pstack 예시의 `chore`는 쓰지 않는다.
 - 설치되지 않은 것: `cursor-team-kit` 플러그인의 `/deslop`, `control-ui`, `control-cli`, Cursor 내장 `create-skill`. 이것들을 부르는 단계는 무엇을 왜 건너뛰는지 한 줄로 적고 넘어간다.
-- 주석 점검을 돌리지 않는다. `poteto-mode`의 "Before review → no-comments"와 플레이북 `opening-a-pr.md`의 `/no-comments`를 비롯해 `no-comments`를 부르는 모든 단계를 건너뛰고, `comment-sicko` 에이전트를 띄우지 않는다. 이 에이전트는 `.claude/settings.json`의 deny 규칙으로도 막혀 있으며, 다른 에이전트로 대신하지 않는다. 주석은 `poteto-mode`의 Comments 절이 아니라 `docs/CONVENTIONS.md`의 "주석"을 따른다. 건너뛴 것은 PR 본문에 한 줄로 적는다.
+- 주석 점검을 돌리지 않는다. `poteto-mode`의 "Before review → no-comments"와 플레이북 `opening-a-pr.md`의 `/no-comments`를 비롯해 `no-comments`를 부르는 모든 단계를 건너뛰고, `comment-sicko` 에이전트를 띄우지 않는다. 이 에이전트는 `.claude/settings.json`의 deny 규칙으로도 막혀 있으며, 다른 에이전트로 대신하지 않는다. 건너뛴 것은 PR 본문에 한 줄로 적는다.
 - 요구사항 인터뷰는 `/grill-me`로 한다. pstack에는 요구사항을 인터뷰하는 스킬이 없어서 `.claude/skills/`에 `grill-me`와 `grilling`을 따로 넣었다. 인터뷰하는 세션은 라운드마다 질문, 추천, 사용자의 답을 `docs/works/<yy-MM-dd>-<slug>/discussion.md`에 기록하고, 요구사항에 나오는 도메인 낱말의 뜻을 그 문서에 적는다. 구현 세션은 그 문서를 요구사항으로 읽는다.
