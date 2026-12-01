@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  FileBrowser Quantum을 Windows 서비스로 돌리는 WinSW v2.12.0 설정이다.
+  install-services.ps1이 이 파일을 C:\_Utility\filebrowser-quantum\service\filebrowser-service.xml로 복사하고,
+  같은 폴더에 WinSW를 filebrowser-service.exe라는 이름으로 둔다. WinSW는 자기 이름과 같은 XML을 읽는다.
+  설치 폴더에서 고치지 않는다. 고친 뒤에는 install-services.ps1을 다시 실행한다.
+  서비스 계정은 여기에 적지 않는다. 비밀번호가 파일에 남지 않도록 install-services.ps1이 등록한 뒤에 바꾼다.
+  키 이름은 WinSW v2.12.0 태그의 doc/xmlConfigFile.md, doc/loggingAndErrorReporting.md로 확인했다.
+-->
+<service>
+  <!-- install-services.ps1과 uninstall-services.ps1이 이 id를 서비스 이름으로 읽는다. -->
+  <id>FileBrowserQuantum</id>
+  <name>FileBrowser Quantum (remote-file-manager)</name>
+  <description>파일매니저(웹). 127.0.0.1:8090에서 받고 Cloudflare Tunnel과 Access 뒤에서 쓴다.</description>
+
+  <executable>C:\_Utility\filebrowser-quantum\filebrowser.exe</executable>
+  <arguments>-c "C:\_Utility\filebrowser-quantum\config.yaml"</arguments>
+  <!-- FBQ는 설정 파일이 있는 폴더의 *-config.yaml도 읽는다. 작업 폴더를 설치 폴더로 고정해 시험할 때와 같게 둔다. -->
+  <workingdirectory>C:\_Utility\filebrowser-quantum</workingdirectory>
+
+  <!-- 수동으로 등록하고, install-services.ps1이 계정을 바꾼 뒤에 자동(부팅하면 로그인 전에 뜬다)으로 바꾼다.
+       계정을 바꾸기 전에 실패해도 LocalSystem 서비스가 부팅 때 뜨지 않게 하려는 것이다. -->
+  <startmode>Manual</startmode>
+
+  <!-- 비정상 종료하면 다시 띄운다. 마지막 동작이 계속 반복되므로 세 번째부터는 1분마다 다시 띄운다. -->
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="60 sec"/>
+  <resetfailure>1 day</resetfailure>
+
+  <!-- 멈출 때 Ctrl+C를 보내고 이 시간 안에 끝나지 않으면 강제로 끝낸다. 기본값 15초는 진행 중인 쓰기를 마치기에 짧을 수 있다. -->
+  <stoptimeout>30 sec</stoptimeout>
+
+  <!-- FBQ의 표준 출력과 오류를 filebrowser-service.out.log, .err.log로 남긴다. 10MB마다 돌리고 8개까지 둔다. -->
+  <logpath>C:\_Utility\filebrowser-quantum\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>8</keepFiles>
+  </log>
+</service>
