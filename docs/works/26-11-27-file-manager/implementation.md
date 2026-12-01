@@ -9,7 +9,7 @@
 
 - FBQ v2.1.0-stable을 설치했고, 시험용 폴더를 루트로 로컬 시험을 마쳤다.
 - cloudflared 2026.11.2를 설치하고 터널 `remote-file-manager`를 만들어 `files.spiaminto.com`에 연결했다. 26-12-02에 밖에서 Access 로그인을 거쳐 열리는 것을 확인했다. 아래 "확인한 것 (26-12-02, Cloudflare 연결 뒤)" 참고.
-- 두 프로그램을 사용자의 Windows 계정으로 도는 서비스로 등록하는 스크립트([deploy/services/](../../../deploy/services/))를 만들었다. 등록은 사용자가 관리자 PowerShell에서 실행한다. 실행하기 전까지 FBQ와 cloudflared는 손으로 띄운 임시 프로세스로 돌고, 재부팅하면 다시 뜨지 않는다.
+- 두 프로그램을 사용자의 Windows 계정으로 도는 서비스(`FileBrowserQuantum`, `Cloudflared`)로 등록했다([deploy/services/](../../../deploy/services/)). 26-12-02에 사용자가 관리자 PowerShell에서 등록 스크립트를 실행했다. 재부팅 뒤 자동으로 뜨는지는 아직 확인하지 않았다.
 - 루트는 시험용 폴더다. `C:\_workspace`로 바꾸는 것은 사용자가 시험 결과를 확인한 뒤 정한다.
 
 ## 설치한 것과 위치
@@ -157,7 +157,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File deploy\services\install-serv
 [install-services.ps1](../../../deploy/services/install-services.ps1)은 다음을 한다.
 
 1. 관리자 권한, 두 실행 파일과 설정 파일, `config.yml`의 자격 증명 파일 경로(경로만 보고 파일은 열지 않는다), `ingress validate`를 확인한다.
-2. `Get-Credential`로 계정과 비밀번호를 묻는다. 사용자 이름은 `.\<사용자>`가 미리 채워져 있다. 비밀번호는 Windows 계정 비밀번호이며 Windows Hello PIN이 아니다. 비밀번호가 비었거나 로컬 계정 확인에서 틀리면 아무것도 바꾸지 않고 끝낸다.
+2. `Get-Credential`로 계정과 비밀번호를 묻는다. 사용자 이름은 `<사용자>`가 미리 채워져 있고, 스크립트가 앞에 `.\`를 붙인다. 26-12-02에 자격 증명 창이 `.\<사용자>`를 받지 않아 사용자 이름만 넣었다. 비밀번호는 Windows 계정 비밀번호이며 Windows Hello PIN이 아니다. 비밀번호가 비었거나 로컬 계정 확인에서 틀리면 아무것도 바꾸지 않고 끝낸다.
 3. WinSW를 새 빈 임시 폴더에 내려받아 해시를 대조하고 `service\filebrowser-service.exe`로 놓고, 저장소의 XML을 그 옆에 복사한다.
 4. 계정에 "서비스로 로그온" 권한을 준다.
 5. 두 서비스가 이미 있으면 멈추고 지운다. 지우기 전에 서비스의 실행 경로(`Win32_Service.PathName`)에 기대한 실행 파일(`service\filebrowser-service.exe`, `cloudflared.exe`)이 들어 있는지 보고, 아니면 같은 이름의 다른 서비스로 보고 손대지 않은 채 끝낸다. 그다음 두 서비스를 수동 시작으로 등록하고, 계정을 사용자의 것으로 바꾸고, 둘 다 성공한 뒤에 자동 시작으로 바꾼다. 이 중 하나라도 실패하면 등록한 서비스를 지우고 오류를 그대로 내며 끝난다. 임시 프로세스는 이때까지 그대로 돈다.
@@ -298,7 +298,17 @@ FBQ와 cloudflared를 손으로 띄운 임시 프로세스로 돌린 상태에�
   - 설정으로 고치지 않았다. 없애려면 사용자를 관리자로 올려야 하는데, 그러면 화면에서 설정과 권한을 바꿀 수 있게 되어 삭제 금지가 무의미해진다.
   - 소스로만 확인했다. curl로 재현하면 시험용 사용자가 DB에 생기므로 재현하지 않았다.
 
+## 확인한 것 (26-12-02, 서비스 등록 뒤)
+
+| 확인 | 결과 |
+| --- | --- |
+| 등록 스크립트 | 사용자가 관리자 PowerShell에서 실행했다. 비밀번호 확인, WinSW 해시 대조, "서비스로 로그온" 권한, 두 서비스 등록과 계정 변경, 자동 시작 전환, 임시 프로세스 정리가 차례로 끝났다 |
+| 서비스 상태 | `FileBrowserQuantum`, `Cloudflared` 모두 `Running`, `Auto`, 계정 `.\<사용자>` |
+| FBQ | `127.0.0.1:8090`이 열려 있다 |
+| cloudflared | 서비스의 로그(`logs\cloudflared.log`)에 서울 접속점으로 `Registered tunnel connection`이 네 번 찍힌다 |
+| 밖에서 | `https://files.spiaminto.com`이 Access 로그인으로 넘어간다(302) |
+
 ## 남은 일
 
-- 사용자가 관리자 PowerShell에서 `deploy\services\install-services.ps1`을 실행해 두 서비스를 등록한다. 그 뒤 재부팅해 로그인 전에 두 서비스가 뜨고 밖에서 열리는지 확인한다.
+- 재부팅해 로그인 전에 두 서비스가 뜨고 밖에서 열리는지 확인한다.
 - 사용자가 시험 결과를 확인하고 루트를 `C:\_workspace`로 바꿀지 정한다.

@@ -46,7 +46,13 @@ GitHub PR #2(https://github.com/spiaminto/remote-file-manager/pull/2)의 본문�
 - cloudflared는 서울 접속점 두 곳에 연결 네 개를 맺는다.
 - 서비스 스크립트: 구문 검사와 ASCII 검사를 통과했다. WinSW를 빈 임시 폴더에 내려받아 해시를 대조했고 XML을 읽는다. 관리자 권한 없이 실행하면 거부한다. 이름이 같은 다른 서비스(Spooler)는 지우지 않는다.
 
-확인하지 못한 것: 서비스 등록과 시작, 실패했을 때 되돌리기, 재부팅 뒤 자동 시작. 사용자의 비밀번호와 관리자 권한이 필요해 사용자가 실행한다.
+사용자가 관리자 PowerShell에서 등록 스크립트를 실행한 뒤 확인했다.
+
+- 두 서비스 모두 `Running`, `Auto`이고 계정은 사용자의 로컬 계정이다.
+- `127.0.0.1:8090`이 열려 있고, 서비스로 뜬 cloudflared가 서울 접속점에 연결 네 개를 맺는다. 밖에서 `files.spiaminto.com`은 Access 로그인으로 넘어간다.
+- 자격 증명 창이 미리 채운 `.\<사용자>`를 받지 않아, 사용자 이름만 미리 채우도록 고쳤다.
+
+확인하지 못한 것: 재부팅 뒤 자동 시작, 등록이 실패했을 때 되돌리기.
 
 ## 건너뛴 것
 
@@ -55,7 +61,7 @@ GitHub PR #2(https://github.com/spiaminto/remote-file-manager/pull/2)의 본문�
 
 ## 다음 단위
 
-- 사용자가 관리자 PowerShell에서 `deploy\services\install-services.ps1`을 실행하고 재부팅해 확인한다.
+- 사용자가 재부팅해 로그인 전에 두 서비스가 뜨는지 확인한다.
 - 사용자가 루트를 `C:\_workspace`로 바꿀지 정한다.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

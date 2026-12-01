@@ -197,7 +197,8 @@ if (-not $FbqServiceName) { throw "No <id> in $WrapperXmlSource." }
 
 # --- 2. Credentials ---------------------------------------------------------------------------
 
-$cred = Get-Credential -UserName ".\$env:USERNAME" -Message 'Windows account the services run as. Use your account password, not the Windows Hello PIN.'
+# Prefill the bare user name: on 26-12-02 the credential dialog would not accept ".\user". The script adds ".\" itself.
+$cred = Get-Credential -UserName $env:USERNAME -Message 'Windows account the services run as. Use your account password, not the Windows Hello PIN.'
 if (-not $cred) { throw 'No credentials were entered.' }
 # A leading backslash ("\user") is a common typo for ".\user".
 $userName = $cred.UserName.TrimStart('\')

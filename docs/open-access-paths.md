@@ -25,4 +25,4 @@
 - Access 애플리케이션 `files`가 `files.spiaminto.com` 전체를 덮는다. 로그인 방식은 Google 하나, 허용 이메일은 사용자 한 명, 세션은 24시간이다. 26-12-02에 로그인하지 않은 브라우저가 Access 로그인으로 넘어가는 것을 확인했다([implementation.md](works/26-11-27-file-manager/implementation.md)).
 - FileBrowser Quantum은 `127.0.0.1`에서만 연결을 받는다. 26-11-28에 LAN 주소, Tailscale 주소, `[::1]`로는 `8090`에 닿지 않는 것을 확인했다([implementation.md](works/26-11-27-file-manager/implementation.md)).
 - FileBrowser Quantum은 `Cf-Access-Authenticated-User-Email` 헤더를 그대로 믿는다. 이 길 말고는 `8090`에 닿는 길이 없어야 한다. 같은 PC의 다른 프로그램이 헤더를 꾸밀 수 있는 위험은 받아들였다.
-- cloudflared와 FileBrowser Quantum은 사용자의 Windows 계정으로 도는 서비스로 돌린다([implementation.md](works/26-11-27-file-manager/implementation.md)의 "Windows 서비스"). 사용자가 등록 스크립트를 실행하기 전까지는 손으로 띄운 임시 프로세스로 돈다. 길을 닫으려면 `Cloudflared` 서비스를 멈추거나 지운다. 터널과 DNS 레코드를 지우는 것은 Cloudflare 쪽 변경이라 사용자가 정한다.
+- cloudflared와 FileBrowser Quantum은 사용자의 Windows 계정으로 도는 서비스로 돌린다([implementation.md](works/26-11-27-file-manager/implementation.md)의 "Windows 서비스"). 26-12-02에 등록했다. 길을 닫으려면 `Cloudflared` 서비스를 멈추거나 지운다. 터널과 DNS 레코드를 지우는 것은 Cloudflare 쪽 변경이라 사용자가 정한다.

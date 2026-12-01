@@ -10,7 +10,7 @@
 - 주소: `https://files.spiaminto.com`
 - 로그인: Cloudflare Access의 Google 로그인. 허용 이메일은 사용자 한 명, 세션은 24시간이다.
 - 루트: 시험용 폴더(`C:\_Utility\filebrowser-quantum\sandbox`). `C:\_workspace`로 바꾸는 것은 사용자가 정한다.
-- 실행: FBQ와 cloudflared가 손으로 띄운 임시 프로세스로 돈다. **재부팅하면 다시 뜨지 않는다.** 서비스 등록 스크립트는 준비되어 있고 아직 실행하지 않았다.
+- 실행: FBQ와 cloudflared가 사용자의 Windows 계정으로 도는 Windows 서비스로 돈다(26-12-02 등록). 재부팅 뒤 자동으로 뜨는지는 아직 확인하지 않았다.
 
 ## 구성
 
@@ -20,10 +20,10 @@
 
 | 구성 요소 | 버전 | 위치 | 상태 |
 | --- | --- | --- | --- |
-| FileBrowser Quantum(FBQ) | v2.1.0-stable | `C:\_Utility\filebrowser-quantum\` | 임시 프로세스로 실행 중 |
-| cloudflared | 2026.11.2 | `C:\_Utility\cloudflared\` | 임시 프로세스로 실행 중. 터널 `remote-file-manager` |
-| WinSW(FBQ 서비스 래퍼) | v2.12.0 | 서비스 등록 때 `C:\_Utility\filebrowser-quantum\service\`에 놓인다 | 설치 전 |
-| Windows 서비스 `FileBrowserQuantum`, `Cloudflared` | | 사용자의 Windows 계정으로 돈다 | 등록 전 |
+| FileBrowser Quantum(FBQ) | v2.1.0-stable | `C:\_Utility\filebrowser-quantum\` | 서비스 `FileBrowserQuantum`으로 실행 중 |
+| cloudflared | 2026.11.2 | `C:\_Utility\cloudflared\` | 서비스 `Cloudflared`로 실행 중. 터널 `remote-file-manager` |
+| WinSW(FBQ 서비스 래퍼) | v2.12.0 | `C:\_Utility\filebrowser-quantum\service\` | 설치됨 |
+| Windows 서비스 `FileBrowserQuantum`, `Cloudflared` | | 사용자의 Windows 계정으로 돈다 | 등록됨, 자동 시작 |
 | Cloudflare DNS | | `spiaminto.com` 네임서버를 가비아에서 옮겼다 | `files`는 터널로 프록시, 기존 서브도메인은 DNS only |
 | Cloudflare Access | | Zero Trust Free 플랜, 애플리케이션 `files` | 동작 확인 |
 | Cloudflare Cache Rule | | `files.spiaminto.com` 전체 캐시 우회 | 동작 확인(`DYNAMIC`) |
@@ -47,7 +47,7 @@
 
 ## 남은 일
 
-- 사용자가 관리자 PowerShell에서 `deploy\services\install-services.ps1`을 실행해 두 서비스를 등록하고, 재부팅해 확인한다.
+- 재부팅해 로그인 전에 두 서비스가 뜨고 밖에서 열리는지 확인한다.
 - 사용자가 루트를 `C:\_workspace`로 바꿀지 정한다.
 
 ## 문서
