@@ -93,7 +93,7 @@ Angular 커밋 컨벤션(angular/angular `contributing-docs/commit-message-guide
 - 실제 앱으로 동작을 증명하는 전용 스킬은 아직 없다. 앱의 구성이 정해진 뒤에 만든다. 그 전에는 증명하는 단계에서 무엇을 어떻게 확인했는지 PR 본문에 적는다.
 - Opening a PR: 원격은 GitHub의 `spiaminto/remote-file-manager`(공개)이고 기본 브랜치는 `main`이다. 브랜치를 푸시하고 `gh pr create`로 PR을 연다. 본문은 Opening a PR의 형식을 따른다. Babysit과 Shipping 플레이북의 PR 감시는 쓰되, 병합은 사용자가 한다. 저장소가 공개이므로 PR 본문과 커밋에 비밀값, 개인 정보, 집 PC의 접속 정보를 적지 않는다.
 - PR 본문은 그 작업 폴더의 `pr.md`에도 같은 내용으로 작성한다. 맨 위에 PR 제목, 작성일·최종 수정일, PR 링크 한 줄을 두고 그 아래는 GitHub 본문과 같게 한다. GitHub 본문을 고치면 `pr.md`도 함께 고친다.
-- PR 본문의 앞쪽에 두 절을 넣는다. "요구사항 해석"에는 요구사항의 도메인 낱말을 어떤 뜻으로 해석했는지와 그 근거(코드의 주석, 기존 동작)를 적는다. "묻지 않고 정한 것"에는 요구사항이 정하지 않아 스스로 정한 것을 모두 적는다. 브랜치나 PR을 나눈 것도 여기에 적는다.
+- PR 본문은 Opening a PR의 절 구성(Why, What changed, Scope, Tradeoffs, Blast Radius, Verification)으로 시작하고, 그 뒤에 두 절을 넣는다. "요구사항 해석"에는 요구사항의 도메인 낱말을 어떤 뜻으로 해석했는지와 그 근거(코드의 주석, 기존 동작)를 적는다. "묻지 않고 정한 것"에는 요구사항이 정하지 않아 스스로 정한 것을 모두 적는다. 브랜치나 PR을 나눈 것도 여기에 적는다.
 - 커밋 메시지와 PR 제목은 이 문서의 "커밋" 절을 따른다. pstack 예시의 `chore`는 쓰지 않는다.
 - 설치되지 않은 것: `cursor-team-kit` 플러그인의 `/deslop`, `control-ui`, `control-cli`, Cursor 내장 `create-skill`. 이것들을 부르는 단계는 무엇을 왜 건너뛰는지 한 줄로 적고 넘어간다.
 - 주석 점검을 돌리지 않는다. `poteto-mode`의 "Before review → no-comments"와 플레이북 `opening-a-pr.md`의 `/no-comments`를 비롯해 `no-comments`를 부르는 모든 단계를 건너뛰고, `comment-sicko` 에이전트를 띄우지 않는다. 이 에이전트는 `.claude/settings.json`의 deny 규칙으로도 막혀 있으며, 다른 에이전트로 대신하지 않는다. 건너뛴 것은 PR 본문에 한 줄로 적는다.
