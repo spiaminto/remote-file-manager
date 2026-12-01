@@ -9,7 +9,7 @@
 
 - 주소: `https://files.spiaminto.com`
 - 로그인: Cloudflare Access의 Google 로그인. 허용 이메일은 사용자 한 명, 세션은 24시간이다.
-- 루트: 시험용 폴더(`C:\_Utility\filebrowser-quantum\sandbox`). `C:\_workspace`로 바꾸는 것은 사용자가 정한다.
+- 루트: `C:\_workspace`(소스 이름 `C-workspace`)와 `E:\workspace`(`E-workspace`) 두 곳이다(26-12-02 사용자 결정). 시험용 폴더는 더 이상 루트가 아니다.
 - 실행: FBQ와 cloudflared가 사용자의 Windows 계정으로 도는 Windows 서비스로 돈다(26-12-02 등록). 재부팅 뒤 자동으로 뜨는지는 아직 확인하지 않았다.
 
 ## 구성
@@ -48,7 +48,7 @@
 ## 남은 일
 
 - 재부팅해 로그인 전에 두 서비스가 뜨고 밖에서 열리는지 확인한다.
-- 사용자가 루트를 `C:\_workspace`로 바꿀지 정한다.
+- 사용자가 루트 변경을 서비스에 적용한다(관리자 PowerShell, 작업 기록의 "루트 바꾸기 (26-12-02)"). 적용하기 전까지 서비스는 시험용 폴더를 루트로 돈다.
 
 ## 문서
 
